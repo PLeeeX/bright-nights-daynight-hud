@@ -1,0 +1,14 @@
+---------------------------------------------------------------------------------------------------
+Version: 0.2.0
+Date: 2026-12-23
+  Major Features:
+    - Added a configurable Night Brightness startup setting (0-100%, default 60%) for Nauvis that softens visual night darkness without changing solar panel, accumulator, or lamp mechanics.
+    - Added a compact 2-icon HUD showing the current Day/Night phase (Day, Dusk, Night, Dawn) alongside the monitored planet or surface icon.
+  Features:
+    - Added per-user runtime setting to toggle the Day/Night HUD visibility on or off immediately (skips periodic updates when hidden).
+    - Added per-user runtime setting to place the HUD flush at any of 4 screen corners (bottom-right default, top-left, bottom-left above HUD, top-right below minimap) with automatic display resolution and UI scale tracking.
+    - Added per-user runtime setting to follow the current surface or pin a specific planet (Nauvis, Vulcanus, Fulgora, Gleba, Aquilo).
+    - Added Space Age unlock/surface readiness guard with configurable behavior (hide until ready or fallback to current surface) and automatic refresh on research completion or surface creation.
+    - Added crisp custom 64x64 PNG sprites for all 4 day/night phases and fallback planet/platform icons (no emoji font dependency).
+  Locale:
+    - Added English and Japanese translations for all mod settings and dropdown options.

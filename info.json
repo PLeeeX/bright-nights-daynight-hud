@@ -1,0 +1,13 @@
+{
+  "name": "bright-nights-daynight-hud",
+  "version": "0.2.0",
+  "title": "Bright Nights & Day/Night HUD",
+  "author": "yatztaki",
+  "homepage": "https://github.com/PLeeeX/bright-nights-daynight-hud",
+  "factorio_version": "2.1",
+  "dependencies": [
+    "base >= 2.1",
+    "? space-age >= 2.1"
+  ],
+  "description": "Lets you customize night brightness and displays a day/night cycle & planet icon HUD."
+}

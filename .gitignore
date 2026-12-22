@@ -1,0 +1,17 @@
+# Build / release archives
+*.zip
+dist/
+
+# OS / Editor junk
+.DS_Store
+Thumbs.db
+desktop.ini
+*.bak
+*.tmp
+*.swp
+.vscode/
+.idea/
+
+# Python cache
+__pycache__/
+*.pyc
