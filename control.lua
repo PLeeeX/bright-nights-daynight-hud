@@ -94,23 +94,23 @@ local HUD_POSITION_CONFIG = {
   },
 }
 
--- 4状態の定義（絵文字不使用・PNGスプライト名と日本語ラベル）
+-- 4状態の定義（絵文字不使用・PNGスプライト名とロケールキー）
 local PHASE_INFO = {
   day = {
     sprite = "bndh-phase-day",
-    label = "昼間",
+    label_key = "bndh.phase-day",
   },
   dusk = {
     sprite = "bndh-phase-dusk",
-    label = "日没",
+    label_key = "bndh.phase-dusk",
   },
   night = {
     sprite = "bndh-phase-night",
-    label = "夜間",
+    label_key = "bndh.phase-night",
   },
   dawn = {
     sprite = "bndh-phase-dawn",
-    label = "日の出",
+    label_key = "bndh.phase-dawn",
   },
 }
 
@@ -273,10 +273,10 @@ end
 
 local function get_surface_display_name(surface)
   if not (surface and surface.valid) then
-    return "Unknown"
+    return { "bndh.surface-unknown" }
   end
   if surface.platform and surface.platform.valid then
-    return string.format("宇宙プラットフォーム (%s)", surface.platform.name or surface.name)
+    return { "bndh.surface-platform", surface.platform.name or surface.name }
   end
   local planet_name = (surface.planet and surface.planet.valid and surface.planet.name) or surface.name
   return PLANET_DISPLAY_NAMES[planet_name] or planet_name
@@ -322,7 +322,7 @@ local function resolve_target_surface(player)
     if current and current.valid then
       return current, { mode = "current", target_key = "current" }
     end
-    return nil, { mode = "hidden", target_key = "current", reason = "サーフェス無効" }
+    return nil, { mode = "hidden", target_key = "current", reason_key = "bndh.reason-surface-invalid" }
   end
 
   local planet = game.planets and game.planets[target_key]
@@ -333,24 +333,24 @@ local function resolve_target_surface(player)
     return target_surface, { mode = "fixed", target_key = target_key }
   end
 
-  local reason
+  local reason_key
   if not planet then
-    reason = "Space Age 未導入 / 惑星未存在"
+    reason_key = "bndh.reason-no-planet"
   elseif not unlocked then
-    reason = "発見研究が未完了"
+    reason_key = "bndh.reason-unresearched"
   else
-    reason = "未到達（サーフェス未生成）"
+    reason_key = "bndh.reason-unvisited"
   end
 
   local behavior = get_player_unready_behavior(player)
   if behavior == "fallback-to-current" then
     local current = player.surface
     if current and current.valid then
-      return current, { mode = "fallback", target_key = target_key, reason = reason }
+      return current, { mode = "fallback", target_key = target_key, reason_key = reason_key }
     end
   end
 
-  return nil, { mode = "hidden", target_key = target_key, reason = reason }
+  return nil, { mode = "hidden", target_key = target_key, reason_key = reason_key }
 end
 
 -- =========================================================
@@ -603,27 +603,31 @@ end
 
 local function build_hud_tooltip(surface, phase, daytime_str, mode_info)
   local info = PHASE_INFO[phase] or PHASE_INFO.day
-  local phase_label = surface.always_day and (info.label .. "（常時昼）") or info.label
+  local phase_label = { info.label_key }
+  if surface.always_day then
+    phase_label = { "bndh.phase-always-day", phase_label }
+  end
   local surface_display = get_surface_display_name(surface)
 
   local mode_line
   if mode_info.mode == "fixed" then
     local fixed_name = PLANET_DISPLAY_NAMES[mode_info.target_key] or mode_info.target_key
-    mode_line = string.format("表示モード: 惑星固定 (%s)", fixed_name)
+    mode_line = { "bndh.mode-fixed", fixed_name }
   elseif mode_info.mode == "fallback" then
     local fixed_name = PLANET_DISPLAY_NAMES[mode_info.target_key] or mode_info.target_key
-    mode_line = string.format("表示モード: 現在地へフォールバック (%s: %s)", fixed_name, mode_info.reason or "利用不可")
+    local reason_label = { mode_info.reason_key or "bndh.reason-unavailable" }
+    mode_line = { "bndh.mode-fallback", fixed_name, reason_label }
   else
-    mode_line = "表示モード: 現在地追従"
+    mode_line = { "bndh.mode-current" }
   end
 
-  return string.format(
-    "対象惑星: %s\n状態: %s (daytime: %s)\n%s",
+  return {
+    "bndh.tooltip",
     surface_display,
     phase_label,
     daytime_str,
-    mode_line
-  )
+    mode_line,
+  }
 end
 
 local function update_player_hud(player, force)
@@ -667,6 +671,7 @@ local function update_player_hud(player, force)
   local daytime_str = string.format("%.2f", surface.daytime)
   local always_day = surface.always_day
   local surface_name = surface.name
+  local platform_name = (surface.platform and surface.platform.valid and surface.platform.name) or ""
   local planet_sprite = resolve_planet_sprite(surface)
 
   local phase_changed = force_refresh or became_visible or (state.phase ~= phase)
@@ -675,10 +680,11 @@ local function update_player_hud(player, force)
     or planet_sprite_changed
     or (state.daytime_str ~= daytime_str)
     or (state.surface_name ~= surface_name)
+    or (state.platform_name ~= platform_name)
     or (state.always_day ~= always_day)
     or (state.mode ~= mode_info.mode)
     or (state.target_key ~= mode_info.target_key)
-    or (state.reason ~= mode_info.reason)
+    or (state.reason_key ~= mode_info.reason_key)
 
   if phase_changed then
     phase_btn.sprite = resolve_phase_sprite(phase)
@@ -696,10 +702,11 @@ local function update_player_hud(player, force)
     planet_btn.tooltip = tip
     state.daytime_str = daytime_str
     state.surface_name = surface_name
+    state.platform_name = platform_name
     state.always_day = always_day
     state.mode = mode_info.mode
     state.target_key = mode_info.target_key
-    state.reason = mode_info.reason
+    state.reason_key = mode_info.reason_key
   end
 end
 
@@ -828,10 +835,10 @@ end)
 -- =========================================================
 -- 動作確認コマンド
 -- =========================================================
-commands.add_command("bndh_ping", "Bright Nights & Day/Night HUD の動作確認", function(event)
+commands.add_command("bndh_ping", { "bndh.ping-help" }, function(event)
   storage.ping_count = (storage.ping_count or 0) + 1
   local player = event.player_index and game.get_player(event.player_index)
-  local msg = string.format("Bright Nights & Day/Night HUD 動作OK! 実行回数: %d", storage.ping_count)
+  local msg = { "bndh.ping-response", storage.ping_count }
   if player then
     player.print(msg)
   else

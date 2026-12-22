@@ -1,4 +1,11 @@
 ---------------------------------------------------------------------------------------------------
+Version: 1.0.0
+Date: 2026-12-23
+  Major Features:
+    - First stable release (v1.0.0) verified on Factorio 2.1 (both vanilla and Space Age).
+  Locale:
+    - Fully localized HUD hover tooltips, day/night phase labels, space platform labels, fallback status reasons, and the /bndh_ping command into English and Japanese using Factorio LocalisedStrings.
+---------------------------------------------------------------------------------------------------
 Version: 0.2.0
 Date: 2026-12-23
   Major Features:
